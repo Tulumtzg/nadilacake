@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf3">
+  <meta name="description" content="Kue ulang tahun handmade dengan rasa istimewa. Dibuat segar untuk momen paling manis bersama Nadila Sweetcake.">
+  <title>Nadila Sweetcake — Momen Manis, Dibuat Istimewa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+  <noscript><p class="noscript-note">Aktifkan JavaScript untuk melihat katalog dan memesan kue.</p></noscript>
+  <div class="announcement"><span class="announcement-star">✦</span> DEMO WEBSITE · Menu, harga, dan foto masih contoh <span class="announcement-star">✦</span></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Nadila Sweetcake, beranda">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M8 31h28l-3-14H11L8 31Z"/><path d="M13 17c0-3 2-5 5-5 0-3 2-5 4-5s4 2 4 5c3 0 5 2 5 5"/><path d="M8 36h28M15 22v5m7-5v5m7-5v5"/></svg></span>
+      <span class="brand-copy"><strong>nadila</strong><small>SWEETCAKE</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <a href="#koleksi">Koleksi</a><a href="#cerita">Cerita kami</a><a href="#testimoni">Kata mereka</a>
+    </nav>
+    <div class="header-tools">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav"><span aria-hidden="true">☰</span> Menu</button>
+      <button class="cart-trigger" id="open-cart" type="button" aria-label="Buka keranjang" aria-expanded="false" aria-controls="cart-drawer"><span class="cart-icon" aria-hidden="true">♧</span><span>Keranjang</span><b id="cart-count">0</b></button>
+    </div>
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <a href="#koleksi">Koleksi</a>
+      <a href="#cerita">Cerita kami</a>
+      <a href="#testimoni">Kata mereka</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> CAKE STUDIO · DIBUAT DENGAN HATI</p>
+        <h1>Rayakan momen,<br><em>maniskan</em> ceritanya.</h1>
+        <p class="hero-intro">Kue ulang tahun handmade dengan rasa yang selalu ingin dikenang. Dibuat segar, dihias penuh cinta, dan siap jadi pusat perhatian.</p>
+        <div class="hero-actions"><a class="button button-dark" href="#koleksi">Temukan kue favorit <span>↗</span></a><a class="text-link" href="#cerita">Kenali Nadila <span>↓</span></a></div>
+        <div class="hero-footnote"><div class="avatar-stack"><span>☺</span><span>♡</span><span>✿</span></div><div><strong>Koleksi untuk hari istimewa</strong><small>temukan inspirasi kue favoritmu</small></div></div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-image-wrap"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1100&q=88" alt="Kue ulang tahun cokelat berhias cantik" fetchpriority="high"><div class="image-shade"></div></div>
+        <div class="hero-sticker"><span>handmade</span><strong>with<br>love ♡</strong></div>
+        <div class="hero-caption"><span class="caption-line"></span><span>Setiap kue punya cerita.</span></div>
+        <span class="hero-sparkle sparkle-one">✳</span><span class="hero-sparkle sparkle-two">✦</span>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Keunggulan Nadila Sweetcake">
+      <div><span class="trust-icon">✿</span><span><strong>Bahan premium</strong><small>Dipilih dengan teliti</small></span></div>
+      <div><span class="trust-icon">♡</span><span><strong>Dibuat fresh</strong><small>Setelah pesanan masuk</small></span></div>
+      <div><span class="trust-icon">✧</span><span><strong>Personal & spesial</strong><small>Bisa request desain</small></span></div>
+      <div><span class="trust-icon">⌂</span><span><strong>Antar atau ambil</strong><small>COD tersedia</small></span></div>
+    </section>
+
+    <section class="collection section-pad" id="koleksi">
+      <div class="section-heading"><div><p class="eyebrow"><span></span> DARI DAPUR KAMI</p><h2>Koleksi yang bikin<br><em>hari jadi lebih manis.</em></h2></div><p class="section-note">Pilih rasa favoritmu. Semua kue dibuat fresh dan bisa ditambahkan ucapan personal.</p></div>
+      <div class="filter-row" id="filter-row" role="group" aria-label="Filter kategori kue"></div>
+      <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      <div class="collection-bottom"><span>Semua produk dibuat sesuai pesanan <span class="tiny-sparkle">✦</span></span><a href="#koleksi" class="text-link" id="custom-order-link">Butuh desain khusus? <span>↗</span></a></div>
+    </section>
+
+    <section class="story" id="cerita">
+      <div class="story-photo"><img src="https://images.unsplash.com/photo-1558636508-e0db3814bd1d?auto=format&fit=crop&w=1000&q=85" alt="Suasana persiapan kue handmade" loading="lazy"><span class="photo-note">dibuat pelan-pelan,<br>sepenuh hati</span></div>
+      <div class="story-copy"><p class="eyebrow"><span></span> DARI DAPUR NADILA</p><h2>Bukan cuma kue.<br><em>Ini bagian dari cerita.</em></h2><p>Kami percaya, hal kecil bisa membuat sebuah perayaan terasa luar biasa. Karena itu setiap kue Nadila dibuat satu per satu, dengan bahan pilihan dan perhatian sampai ke detail terakhir.</p><p>Untuk ulang tahun pertama, kejutan kecil, atau hari yang ingin kamu kenang selamanya — kami senang jadi bagian manisnya.</p><a class="button button-outline" href="#koleksi">Lihat karya kami <span>↗</span></a><div class="signature">Dengan manis, <span>Nadila ♡</span></div></div>
+    </section>
+
+    <section class="quote-section review-section" id="testimoni">
+      <div class="review-heading"><div><p class="eyebrow"><span></span> CERITA PELANGGAN</p><h2>Bagikan cerita<br><em>dan rasa manismu.</em></h2></div><p class="section-note">Sudah pernah menikmati kue Nadila? Tinggalkan rating dan komentar untuk membantu pelanggan lain.</p></div>
+      <div class="review-layout">
+        <div class="review-panel"><div class="review-score"><strong id="review-average">—</strong><div><div class="review-stars" id="review-stars" aria-label="Belum ada rating">☆☆☆☆☆</div><small id="review-count">Belum ada ulasan</small></div></div><p class="review-local-note">Demo: ulasan hanya tersimpan di browser dan perangkat ini. Belum dikirim atau ditampilkan ke publik.</p><div class="review-list" id="review-list" aria-live="polite"><p class="review-empty">Belum ada ulasan. Jadilah yang pertama berbagi cerita.</p></div></div>
+        <form class="review-form" id="review-form"><h3>Tulis ulasan</h3><label>Nama <span class="optional">(opsional)</span><input name="reviewer" maxlength="50" autocomplete="name" placeholder="Nama panggilanmu"></label><fieldset class="rating-field"><legend>Rating <span aria-hidden="true">*</span></legend><div class="star-picker" role="radiogroup" aria-label="Pilih rating dari 1 sampai 5 bintang"><input type="radio" id="rating-5" name="rating" value="5" required><label for="rating-5" title="5 bintang">★</label><input type="radio" id="rating-4" name="rating" value="4"><label for="rating-4" title="4 bintang">★</label><input type="radio" id="rating-3" name="rating" value="3"><label for="rating-3" title="3 bintang">★</label><input type="radio" id="rating-2" name="rating" value="2"><label for="rating-2" title="2 bintang">★</label><input type="radio" id="rating-1" name="rating" value="1"><label for="rating-1" title="1 bintang">★</label></div></fieldset><label>Komentar<textarea name="comment" rows="4" minlength="5" maxlength="600" required placeholder="Ceritakan rasa, tampilan, atau pengalamanmu…"></textarea><small class="field-hint">5–600 karakter</small></label><button class="button button-dark" type="submit">Simpan ulasan demo <span>↗</span></button><p class="review-disclaimer">Jangan masukkan data pribadi. Untuk ulasan yang tampil di website publik, perlu backend dan moderasi.</p></form>
+      </div>
+    </section>
+
+    <section class="cta-band"><div><p class="eyebrow">MOMEN SPESIALMU MENUNGGU</p><h2>Yuk, bikin hari ini <em>lebih manis.</em></h2></div><a href="#koleksi" class="button button-light">Pilih kue sekarang <span>↗</span></a><span class="cta-flower">✿</span></section>
+  </main>
+
+  <footer class="site-footer"><a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M8 31h28l-3-14H11L8 31Z"/><path d="M13 17c0-3 2-5 5-5 0-3 2-5 4-5s4 2 4 5c3 0 5 2 5 5"/><path d="M8 36h28M15 22v5m7-5v5m7-5v5"/></svg></span><span class="brand-copy"><strong>nadila</strong><small>SWEETCAKE</small></span></a><p>Kue handmade untuk cerita yang istimewa.</p><div class="footer-links"><a href="#koleksi">Koleksi</a><a href="#cerita">Tentang kami</a><a href="mailto:halo@nadilacake.my.id">Hubungi kami</a></div><small class="copyright">© <span id="year"></span> Nadila Sweetcake. Dibuat dengan ♡</small></footer>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true"><div class="drawer-head"><div><p class="eyebrow">PILIHAN MANISMU</p><h2 id="cart-title">Keranjang <span id="drawer-count">(0)</span></h2></div><button class="icon-button" id="close-cart" aria-label="Tutup keranjang">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-empty" id="cart-empty"><span>♡</span><p>Keranjangmu masih kosong.</p><small>Yuk, pilih kue untuk momen spesialmu.</small><button class="button button-dark" id="browse-cakes">Lihat koleksi</button></div><div class="cart-summary" id="cart-summary"><div><span>Subtotal</span><strong id="cart-subtotal">Rp0</strong></div><small>Biaya antar (jika ada) dikonfirmasi setelah pesanan.</small><button class="button button-dark checkout-start" id="checkout-start">Lanjut ke pemesanan <span>→</span></button><button class="cart-clear" id="clear-cart" type="button">Kosongkan keranjang</button><p class="secure-note">Pembayaran QRIS atau COD tersedia</p></div></aside>
+
+  <div class="modal-backdrop" id="checkout-backdrop" aria-hidden="true"><section class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><button class="icon-button modal-close" id="close-checkout" aria-label="Tutup">×</button><div class="checkout-content" id="checkout-content"><p class="eyebrow"><span></span> SATU LANGKAH LAGI</p><h2 id="checkout-title">Pesan kue <em>favoritmu.</em></h2><p class="modal-intro">Isi detail di bawah ini. Kami akan menyiapkan pesananmu dengan penuh cinta.</p><form id="checkout-form"><div class="form-grid"><label>Nama lengkap<input name="name" required autocomplete="name" placeholder="Nama penerima"></label><label>Nomor WhatsApp<input name="phone" required autocomplete="tel" inputmode="tel" type="tel" minlength="8" maxlength="20" placeholder="08xxxxxxxxxx"></label><label>Tanggal dibutuhkan<input name="date" required type="date"></label><label>Metode pembayaran<select name="payment" required aria-describedby="payment-hint"><option value="QRIS">QRIS</option><option value="COD">COD (bayar saat diterima)</option></select></label><label class="full-field">Alamat pengantaran<textarea name="address" required rows="2" placeholder="Alamat lengkap atau tulis ‘Ambil sendiri’"></textarea></label><label class="full-field">Catatan untuk kue <span class="optional">(opsional)</span><textarea name="note" rows="2" placeholder="Contoh: tulisan ‘Happy Birthday, Acha!’"></textarea></label></div><div class="checkout-total"><span>Total sementara</span><strong id="checkout-total">Rp0</strong></div><p class="payment-hint" id="payment-hint">Pembayaran QRIS akan dikonfirmasi oleh admin setelah pesanan diterima.</p><button class="button button-dark submit-order" type="submit">Kirim pesanan <span>↗</span></button><p class="demo-disclaimer">Demo pemesanan: belum terhubung ke WhatsApp, backend, atau pembayaran langsung.</p></form></div><div class="order-success" id="order-success" hidden></div></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

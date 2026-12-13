@@ -1,0 +1,70 @@
+{
+  "products": [
+    {
+      "id": "chocolate-dream",
+      "name": "Chocolate Dream",
+      "category": "Cokelat",
+      "tags": ["Favorit", "Cokelat"],
+      "price": 285000,
+      "label": "Best seller",
+      "description": "Cokelat lembut, ganache premium",
+      "image": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=850&q=84",
+      "alt": "Kue ulang tahun cokelat dengan dekorasi krim"
+    },
+    {
+      "id": "berry-bliss",
+      "name": "Berry Bliss",
+      "category": "Buah",
+      "tags": ["Favorit", "Buah"],
+      "price": 310000,
+      "label": "Favorit",
+      "description": "Vanila, krim ringan & buah beri",
+      "image": "https://images.unsplash.com/photo-1562777717-dc6984f65a63?auto=format&fit=crop&w=850&q=84",
+      "alt": "Kue ulang tahun dengan krim dan buah beri"
+    },
+    {
+      "id": "matcha-strawberry",
+      "name": "Matcha Strawberry",
+      "category": "Buah",
+      "tags": ["Buah"],
+      "price": 320000,
+      "label": "Seasonal",
+      "description": "Matcha harum bertemu stroberi segar",
+      "image": "https://images.unsplash.com/photo-1571115177098-24ec42ed204d?auto=format&fit=crop&w=850&q=84",
+      "alt": "Kue cantik dengan hiasan buah segar"
+    },
+    {
+      "id": "red-velvet",
+      "name": "Red Velvet",
+      "category": "Cokelat",
+      "tags": ["Favorit", "Cokelat"],
+      "price": 340000,
+      "label": "Paling dicinta",
+      "description": "Red velvet klasik, cream cheese",
+      "image": "https://images.unsplash.com/photo-1586788680434-30d324b2d46f?auto=format&fit=crop&w=850&q=84",
+      "alt": "Kue red velvet berlapis krim"
+    },
+    {
+      "id": "bento-cake",
+      "name": "Bento Cake",
+      "category": "Mini cake",
+      "tags": ["Mini cake"],
+      "price": 145000,
+      "label": "Little joy",
+      "description": "Mini cake personal, mulai 10 cm",
+      "image": "https://images.unsplash.com/photo-1602351447937-745cb720612f?auto=format&fit=crop&w=850&q=84",
+      "alt": "Mini cake untuk hadiah dan perayaan kecil"
+    },
+    {
+      "id": "black-forest",
+      "name": "Black Forest",
+      "category": "Cokelat",
+      "tags": ["Cokelat"],
+      "price": 295000,
+      "label": "Klasik",
+      "description": "Cokelat, ceri & krim klasik",
+      "image": "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=850&q=84",
+      "alt": "Black forest cake dengan topping ceri"
+    }
+  ]
+}

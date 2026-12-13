@@ -1,0 +1,60 @@
+media:
+  input: images
+  output: images
+
+content:
+  - name: katalog
+    label: Produk & Harga
+    type: file
+    path: products.json
+    fields:
+      - name: products
+        label: Daftar produk
+        type: object
+        list:
+          collapsible: true
+        fields:
+          - name: name
+            label: Nama produk
+            type: string
+            required: true
+          - name: id
+            label: ID (huruf kecil, tanpa spasi)
+            type: string
+            description: "Kosongkan saja — otomatis dibuat dari nama. Jangan diubah setelah produk pernah dipesan."
+          - name: price
+            label: Harga (angka rupiah)
+            type: number
+            required: true
+            description: "Contoh: 285000 — tanpa Rp, titik, atau koma."
+          - name: category
+            label: Kategori
+            type: select
+            options:
+              values:
+                - Cokelat
+                - Buah
+                - Mini cake
+          - name: label
+            label: Label kecil di foto
+            type: string
+            description: "Contoh: Best seller, Baru, Seasonal. Boleh dikosongkan."
+          - name: description
+            label: Deskripsi singkat
+            type: string
+          - name: tags
+            label: Tag filter
+            type: string
+            list: true
+            description: "Tulis Favorit agar muncul di filter Favorit."
+          - name: image
+            label: Foto produk
+            type: image
+            description: "Unggah foto ke folder images/ lalu pilih di sini."
+          - name: alt
+            label: Deskripsi foto (untuk aksesibilitas)
+            type: string
+
+settings:
+  content:
+    merge: true
