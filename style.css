@@ -405,3 +405,41 @@ body{
   .reveal{opacity:1!important;transform:none!important}
   .marquee-track{animation:none!important}
 }
+
+/* ---------- detail produk ---------- */
+.product-card{cursor:pointer}
+.product-card:focus-visible{outline:2px solid rgba(63,103,83,.5);outline-offset:4px}
+.product-modal{
+  position:relative;width:min(880px,100%);max-height:min(90dvh,760px);
+  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+  background:var(--paper);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
+  transform:translateY(14px);transition:transform .3s ease;
+}
+.modal-backdrop.open .product-modal{transform:translateY(0)}
+.product-modal-media{position:relative;background:linear-gradient(135deg,#f4ebe1,#eadfd2);min-height:340px}
+.product-modal-media img{width:100%;height:100%;object-fit:cover;display:block}
+.product-modal-body{padding:38px clamp(21px,4vw,40px);display:flex;flex-direction:column;overflow:auto}
+.product-modal-body .eyebrow{margin-bottom:10px;font-size:9px}
+.product-modal-body h2{font:500 clamp(27px,3vw,34px)/1.2 var(--serif);letter-spacing:-.04em;margin:0 0 8px;color:#304338}
+.product-modal-price{font-size:17px;font-weight:700;color:var(--green);margin:0 0 16px}
+.product-modal-desc{font-size:12px;line-height:1.85;color:#7c8179;margin:0 0 22px}
+.product-modal-actions{display:flex;align-items:center;gap:14px;margin-top:auto;flex-wrap:wrap}
+.product-modal-qty{border:1px solid #e2dccf;border-radius:999px;padding:3px 7px;gap:4px}
+.product-modal-qty button{width:28px;height:28px;border:0;background:transparent;font-size:16px;border-radius:50%}
+.product-modal-qty button:hover{background:#f1e9dd}
+.product-modal-qty span{min-width:20px;text-align:center;font-size:11px}
+.product-modal-add{flex:1;min-width:180px;border-radius:999px}
+.product-modal-note{font-size:9px;color:#a09d92;line-height:1.6;margin:16px 0 0}
+.product-modal .modal-close{background:rgba(255,250,243,.92);z-index:2;border-color:rgba(255,255,255,.65)}
+@media(max-width:720px){
+  .product-modal{grid-template-columns:1fr;max-height:92dvh;border-radius:20px}
+  .product-modal-media{min-height:0;height:min(42dvh,300px)}
+  .product-modal-body{padding:22px 20px 26px}
+  .product-modal-body h2{font-size:26px}
+  .product-modal-desc{font-size:11.5px;margin-bottom:18px}
+  .product-modal-actions{gap:10px}
+  .product-modal-add{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-modal{transform:none;transition:none}
+}
