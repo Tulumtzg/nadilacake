@@ -6,6 +6,11 @@ const CART_KEY = 'nadila-sweetcake-demo-cart';
 const ORDER_KEY = 'nadila-sweetcake-demo-orders';
 const REVIEW_KEY = 'nadila-sweetcake-demo-reviews';
 const MAX_QTY = 99;
+
+/* Kunci publik Supabase — aman dipasang di frontend selama RLS aktif. */
+const SUPABASE_URL = 'https://qxyxzfhenxjdpqhtmtxx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3RPFvVMWakhoLdJVTbTtxw_CY1YvghM';
+const SUPABASE_READY = Boolean(SUPABASE_URL && SUPABASE_KEY && typeof fetch === 'function');
 /* QRIS statis merchant (hasil decode images/qris.png).
    Dipakai untuk membuat contoh QRIS dinamis dengan nominal terkunci. */
 const QRIS_STATIC_PAYLOAD = '00020101021126570011ID.DANA.WWW011893600915300511372002090051137200303UMI51440014ID.CO.QRIS.WWW0215ID10264929951820303UMI5204654053033605802ID5910Tulum Cell6014Kab. Indramayu610545217630421FB';
@@ -59,6 +64,86 @@ let cart = {};
 let toastTimer;
 let cartReturnFocus = null;
 let checkoutReturnFocus = null;
+
+/* ---------- supabase (REST langsung, tanpa SDK) ---------- */
+function supaEnabled() {
+  return SUPABASE_READY;
+}
+
+async function supaRequest(path, options = {}) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    }
+  });
+  if (!response.ok) {
+    let detail = '';
+    try { detail = String(await response.text()).slice(0, 160); } catch { detail = ''; }
+    throw new Error(`Supabase ${response.status} ${detail}`.trim());
+  }
+  return response;
+}
+
+async function sendOrder(order) {
+  if (!supaEnabled()) return false;
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+  try {
+    await supaRequest('orders', {
+      method: 'POST',
+      signal: controller ? controller.signal : undefined,
+      body: JSON.stringify({
+        order_code: order.id,
+        customer_name: order.name,
+        phone: String(order.phone).replace(/\D/g, ''),
+        delivery_date: order.date || null,
+        address: order.address,
+        note: order.note || null,
+        payment: order.payment === 'COD' ? 'COD' : 'QRIS',
+        total: order.total,
+        items: order.items
+      })
+    });
+    return true;
+  } catch (error) {
+    if (typeof console !== 'undefined') console.warn('Pesanan belum masuk ke server:', error && error.message);
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function sendReview(review) {
+  if (!supaEnabled()) return false;
+  try {
+    await supaRequest('reviews', {
+      method: 'POST',
+      body: JSON.stringify({
+        reviewer: review.name || null,
+        rating: review.rating,
+        comment: review.comment
+      })
+    });
+    return true;
+  } catch (error) {
+    if (typeof console !== 'undefined') console.warn('Ulasan belum masuk ke server:', error && error.message);
+    return false;
+  }
+}
+
+async function fetchRemoteReviews() {
+  if (!supaEnabled()) return [];
+  const response = await supaRequest('reviews?select=reviewer,rating,comment,created_at&order=created_at.desc&limit=50');
+  const rows = await response.json();
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter(row => row && Number.isInteger(row.rating) && typeof row.comment === 'string')
+    .map(row => ({ name: String(row.reviewer || '').trim(), rating: row.rating, comment: row.comment, createdAt: row.created_at }));
+}
 
 /* ---------- utilitas ---------- */
 function showToast(message) {
@@ -166,7 +251,32 @@ function readCatalog(data) {
   });
 }
 
+const CATALOG_COLUMNS = 'id,name,price,category,tags,label,description,image,alt,sort_order';
+
+/* Sumber utama: tabel products di Supabase. Gagal/kosong -> products.json. */
+async function loadCatalogFromSupabase() {
+  if (!supaEnabled()) return [];
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 7000) : null;
+  try {
+    const response = await supaRequest(`products?select=${CATALOG_COLUMNS}&active=eq.true&order=sort_order.asc`);
+    const rows = await response.json();
+    if (!Array.isArray(rows) || !rows.length) return [];
+    return readCatalog(rows);
+  } catch (error) {
+    if (typeof console !== 'undefined') console.warn('Katalog Supabase gagal, memakai products.json:', error && error.message);
+    return [];
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function loadCatalog() {
+  const remote = await loadCatalogFromSupabase();
+  if (remote.length) {
+    PRODUCTS = remote;
+    return remote;
+  }
   const response = await fetch(`${CATALOG_URL}?v=${Date.now()}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const products = readCatalog(await response.json());
@@ -179,7 +289,7 @@ function catalogErrorMessage(error) {
   if (location.protocol === 'file:') {
     return 'Katalog tidak bisa dimuat karena file dibuka langsung. Jalankan server lokal dulu (lihat README).';
   }
-  return `Katalog gagal dimuat (${error.message}). Periksa products.json, lalu coba lagi.`;
+  return `Katalog gagal dimuat (${error.message}). Periksa tabel products di Supabase atau produk cadangan products.json.`;
 }
 
 function setCatalogStatus(message, withRetry) {
@@ -350,7 +460,9 @@ function renderCart() {
   $('#cart-summary').style.display = count ? 'block' : 'none';
 }
 
-/* ---------- ulasan demo ---------- */
+/* ---------- ulasan ---------- */
+let REMOTE_REVIEWS = [];
+
 function loadReviews() {
   try {
     const saved = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
@@ -360,8 +472,24 @@ function loadReviews() {
   } catch { return []; }
 }
 
+function combinedReviews() {
+  const key = review => `${review.rating}|${String(review.comment).trim()}`;
+  const seen = new Set(REMOTE_REVIEWS.map(key));
+  return [...REMOTE_REVIEWS, ...loadReviews().filter(r => !seen.has(key(r)))]
+    .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+}
+
+async function syncReviews() {
+  try {
+    REMOTE_REVIEWS = await fetchRemoteReviews();
+    renderReviews();
+  } catch (error) {
+    if (typeof console !== 'undefined') console.warn('Ulasan server belum dimuat:', error && error.message);
+  }
+}
+
 function renderReviews() {
-  const reviews = loadReviews();
+  const reviews = combinedReviews();
   const list = $('#review-list');
   list.replaceChildren();
   if (!reviews.length) {
@@ -379,7 +507,7 @@ function renderReviews() {
   $('#review-average').textContent = average.toFixed(1);
   $('#review-stars').textContent = '★'.repeat(Math.round(average)) + '☆'.repeat(5 - Math.round(average));
   $('#review-stars').setAttribute('aria-label', `Rata-rata ${average.toFixed(1)} dari 5 bintang`);
-  $('#review-count').textContent = `${reviews.length} ulasan demo`;
+  $('#review-count').textContent = `${reviews.length} ulasan`;
   reviews.slice().reverse().forEach(review => {
     const card = document.createElement('article');
     card.className = 'review-card';
@@ -404,16 +532,27 @@ function renderReviews() {
   });
 }
 
-function submitReview(event) {
+async function submitReview(event) {
   event.preventDefault();
-  const data = new FormData(event.currentTarget);
+  const form = event.currentTarget;
+  if (form.dataset.busy === '1') return;
+  const data = new FormData(form);
   const rating = Number(data.get('rating'));
   const comment = String(data.get('comment') || '').trim();
   if (!Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 5) {
     showToast('Pilih rating dan tulis komentar minimal 5 karakter.');
     return;
   }
+  form.dataset.busy = '1';
   const review = { name: String(data.get('reviewer') || '').trim().slice(0, 50), rating, comment: comment.slice(0, 600), createdAt: new Date().toISOString() };
+  const sent = await sendReview(review);
+  delete form.dataset.busy;
+  if (sent) {
+    form.reset();
+    ['rating-1', 'rating-2', 'rating-3', 'rating-4', 'rating-5'].forEach(id => { const input = document.getElementById(id); if (input) input.checked = false; });
+    showToast('Ulasan terkirim. Akan tampil setelah disetujui toko.');
+    return;
+  }
   try {
     const reviews = loadReviews();
     reviews.push(review);
@@ -422,9 +561,10 @@ function submitReview(event) {
     showToast('Ulasan tidak dapat disimpan di browser ini.');
     return;
   }
-  event.currentTarget.reset();
+  form.reset();
+  ['rating-1', 'rating-2', 'rating-3', 'rating-4', 'rating-5'].forEach(id => { const input = document.getElementById(id); if (input) input.checked = false; });
   renderReviews();
-  showToast('Ulasan demo tersimpan di perangkat ini.');
+  showToast('Server belum tersambung. Ulasan hanya tersimpan di perangkat ini.');
 }
 
 /* ---------- menu, fokus, panel ---------- */
@@ -505,8 +645,8 @@ function syncPaymentHint() {
   const payment = $('#checkout-form [name="payment"]').value;
   const isQris = payment === 'QRIS';
   $('#payment-hint').textContent = isQris
-    ? 'Demo QRIS: pesanan hanya disimpan di perangkat ini. Pembayaran belum diverifikasi otomatis.'
-    : 'COD dipilih. Admin tetap perlu menghubungi pembeli untuk mengonfirmasi ketersediaan dan biaya antar.';
+    ? 'QRIS: nominal sudah terkunci di kode. Pembayaran belum diverifikasi otomatis, jadi tunjukkan bukti bayar ke toko.'
+    : 'COD dipilih. Toko akan menghubungi pembeli untuk mengonfirmasi ketersediaan dan biaya antar.';
   const box = $('#qris-box');
   if (box) box.hidden = !isQris;
   if (isQris) renderQris();
@@ -564,14 +704,18 @@ function showSuccess(order) {
   icon.className = 'success-icon';
   icon.textContent = '✓';
   const title = document.createElement('h2');
-  title.textContent = 'Pesanan tersimpan!';
+  title.textContent = order.synced ? 'Pesanan terkirim!' : 'Pesanan tersimpan di perangkat';
   const text = document.createElement('p');
-  text.textContent = order.payment === 'QRIS'
-    ? 'Pesanan demo tercatat di browser ini. QRIS belum aktif, jadi belum ada pembayaran yang diproses.'
-    : 'Pesanan demo tercatat di browser ini. Untuk COD sungguhan, toko perlu mengonfirmasi alamat dan ketersediaan.';
+  if (order.synced) {
+    text.textContent = order.payment === 'QRIS'
+      ? 'Pesanan sudah masuk ke daftar toko. Pembayaran QRIS belum terverifikasi otomatis, jadi tunjukkan bukti bayar ke toko lewat WhatsApp.'
+      : 'Pesanan sudah masuk ke daftar toko. Toko akan menghubungi lewat WhatsApp untuk konfirmasi alamat dan biaya antar.';
+  } else {
+    text.textContent = 'Server toko sedang tidak bisa dihubungi, jadi pesanan hanya tersimpan di browser ini. Simpan ringkasan di bawah dan kirim ke toko lewat WhatsApp.';
+  }
   const number = document.createElement('div');
   number.className = 'order-number';
-  number.textContent = `Nomor demo: ${order.id} · ${order.payment}`;
+  number.textContent = `Nomor pesanan: ${order.id} · ${order.payment}`;
   const summary = document.createElement('pre');
   summary.className = 'order-summary-text';
   summary.textContent = makeOrderSummary(order);
@@ -598,7 +742,7 @@ function showSuccess(order) {
   content.append(icon, title, text, number, summary, actions);
 }
 
-function submitOrder(event) {
+async function submitOrder(event) {
   event.preventDefault();
   const form = event.currentTarget;
   if (form.dataset.busy === '1') return;
@@ -612,11 +756,10 @@ function submitOrder(event) {
   if (digits.length < 8 || digits.length > 15) { showToast('Nomor WhatsApp belum valid (8–15 angka)'); form.querySelector('[name="phone"]').focus(); return; }
   if (address.length < 5) { showToast('Alamat atau catatan “Ambil sendiri” wajib diisi'); form.querySelector('[name="address"]').focus(); return; }
   form.dataset.busy = '1';
-  setTimeout(() => { delete form.dataset.busy; }, 800);
   const order = {
     id: `NS-${Date.now().toString().slice(-7)}`,
     name,
-    phone,
+    phone: digits,
     date: String(data.get('date') || ''),
     payment: String(data.get('payment') || 'QRIS'),
     address,
@@ -624,13 +767,21 @@ function submitOrder(event) {
     items: PRODUCTS.filter(p => cart[p.id]).map(p => ({ id: p.id, name: p.name, qty: cart[p.id], price: p.price })),
     total: total(),
     createdAt: new Date().toISOString(),
-    status: 'DEMO — belum dikirim ke toko'
+    synced: false
   };
+  order.synced = await sendOrder(order);
+  order.status = order.synced ? 'baru' : 'belum terkirim';
+  let saved = false;
   try {
     const orders = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
     orders.push(order);
     localStorage.setItem(ORDER_KEY, JSON.stringify(orders));
+    saved = true;
   } catch {
+    saved = false;
+  }
+  delete form.dataset.busy;
+  if (!order.synced && !saved) {
     showToast('Pesanan tidak bisa disimpan di browser ini.');
     return;
   }
@@ -739,4 +890,5 @@ function initMotion() {
 
 initMotion();
 renderReviews();
+syncReviews();
 startCatalog();
