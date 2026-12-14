@@ -460,9 +460,12 @@ function closeCheckout(restore = true) {
 
 function syncPaymentHint() {
   const payment = $('#checkout-form [name="payment"]').value;
-  $('#payment-hint').textContent = payment === 'QRIS'
-    ? 'Demo QRIS: belum ada QR merchant terpasang. Pesanan hanya disimpan di perangkat ini; pembayaran belum diproses.'
+  const isQris = payment === 'QRIS';
+  $('#payment-hint').textContent = isQris
+    ? 'Demo QRIS: pesanan hanya disimpan di perangkat ini. Pembayaran belum diverifikasi otomatis.'
     : 'COD dipilih. Admin tetap perlu menghubungi pembeli untuk mengonfirmasi ketersediaan dan biaya antar.';
+  const box = $('#qris-box');
+  if (box) box.hidden = !isQris;
 }
 
 /* ---------- pesanan demo ---------- */
@@ -606,6 +609,19 @@ $('#checkout-backdrop').addEventListener('click', event => { if (event.target.id
 $('#checkout-form').addEventListener('submit', submitOrder);
 $('#checkout-form [name="payment"]').addEventListener('change', syncPaymentHint);
 $('#review-form').addEventListener('submit', submitReview);
+const qrisImage = $('#qris-image');
+if (qrisImage) {
+  const qrisCandidates = ['images/qris.png', 'images/qris.jpg', 'images/qris.jpeg', 'images/qris.webp', 'images/qris.PNG', 'images/qris.JPG'];
+  let qrisTry = 0;
+  qrisImage.addEventListener('error', () => {
+    qrisTry += 1;
+    if (qrisTry < qrisCandidates.length) { qrisImage.src = qrisCandidates[qrisTry]; return; }
+    qrisImage.hidden = true;
+    const fallback = $('#qris-fallback');
+    if (fallback) fallback.hidden = false;
+  });
+}
+
 $('#browse-cakes').addEventListener('click', () => { closeCart(); $('#koleksi').scrollIntoView({ behavior: 'smooth' }); });
 $('#clear-cart').addEventListener('click', () => {
   if (!safeCount()) return;

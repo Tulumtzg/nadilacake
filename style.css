@@ -38,3 +38,19 @@
   .product-add{width:38px;height:38px;font-size:22px}
   .header-tools{gap:6px}
 }
+
+/* --- QRIS mode percobaan --- */
+.qris-box{display:flex;gap:16px;align-items:flex-start;margin:14px 0 4px;padding:14px;border:1px dashed #d8cbb8;background:#fffbf5;border-radius:4px}
+.qris-box[hidden]{display:none}
+.qris-box img{width:190px;height:190px;object-fit:contain;background:#fff;border:1px solid var(--line);padding:6px;flex:0 0 auto}
+.qris-box img[hidden]{display:none}
+.qris-box strong{display:block;font:600 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
+.qris-box p{margin:0;font-size:11px;line-height:1.55;color:#7c8179}
+.qris-merchant{margin-top:8px!important;font-size:10px!important;color:#8a8d83!important;letter-spacing:.02em}
+.qris-merchant strong{color:#5c6157}
+.qris-fallback{color:#9a6a5f!important;margin-top:6px!important}
+@media(max-width:650px){
+  .qris-box{flex-direction:column;align-items:center;text-align:center}
+  .qris-box img{width:220px;height:220px}
+  .qris-box p{font-size:11px}
+}
