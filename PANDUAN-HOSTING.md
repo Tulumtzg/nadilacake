@@ -2,8 +2,8 @@
 
 Website: **https://nadilacake.my.id**
 
-Tujuan: situs tampil gratis, harga/produk/foto bisa diubah dari HP lewat form,
-dan pesanan/ulasan tersimpan di database.
+Tujuan: situs tampil gratis, produk/harga/foto bisa diubah dari HP, dan
+pesanan/ulasan tersimpan di database.
 
 Susunan yang dipakai:
 
@@ -12,97 +12,103 @@ Susunan yang dipakai:
 | File website & riwayat perubahan | GitHub, repo publik `Tulumtzg/nadilacake` | Gratis |
 | Hosting website | GitHub Pages | Gratis |
 | Domain | `nadilacake.my.id` | Sesuai registrar |
-| Panel edit produk | Pages CMS (`app.pagescms.org`) | Gratis untuk repo publik |
-| Database pesanan & ulasan | Supabase (Singapore) | Gratis |
+| Database produk, pesanan, ulasan | Supabase (Singapore) | Gratis |
+| Foto produk | Supabase Storage, bucket `produk` | Gratis 1 GB |
+| Cadangan katalog | `products.json` + Pages CMS | Gratis |
 
 Alur kerjanya:
 
 ```
-Pages CMS  ->  commit products.json ke GitHub  ->  GitHub Pages tayang (± 1 menit)
+Table Editor -> tabel products -> website berubah setelah muat ulang (tanpa deploy)
 
-Form checkout  ->  Supabase tabel orders   (terlihat di Table Editor)
-Form ulasan    ->  Supabase tabel reviews  (tampil setelah approved = true)
+Form checkout -> tabel orders
+Form ulasan   -> tabel reviews (tampil setelah approved = true)
 ```
 
 ---
 
-## 1. File penting di repo
+## 1. Mengubah produk dan harga
 
-```
-index.html          tampilan halaman
-style.css           semua gaya
-app.js              logika keranjang, checkout, QRIS, ulasan, Supabase
-products.json       daftar produk & harga
-images/             foto produk + images/qris.png
-vendor/qrcode.js    pembuat QR (lokal, tanpa CDN)
-.pages.yml          pengaturan panel CMS
-CNAME               domain nadilacake.my.id
-supabase/schema.sql tabel + aturan keamanan database
-```
+Buka **Supabase → Table Editor → products**.
+
+Kolom penting:
+
+- `id` — jangan diubah setelah produk pernah masuk keranjang.
+- `name` — nama produk.
+- `price` — angka rupiah tanpa titik. `285000`, bukan `Rp 285.000`.
+- `category` — `Cokelat`, `Buah`, `Mini cake`, atau teks lain.
+- `tags` — daftar tag, contoh `["Favorit","Cokelat"]`.
+- `label` — tulisan kecil di kartu, contoh `Best seller`.
+- `description` — satu kalimat pendek.
+- `image` — `images/nama-file.jpg` atau URL dari Supabase Storage.
+- `sort_order` — urutan tampil, kecil dulu.
+- `active` — `true` tampil, `false` disembunyikan.
+
+Setelah **Save**, buka website dan muat ulang. Tidak perlu commit atau deploy.
+
+### Menambah produk
+
+**Table Editor → products → Insert row**, isi kolom di atas, lalu Save.
+
+### Mengganti foto
+
+1. Supabase → **Storage → produk → Upload file**
+2. Klik file yang diunggah, copy **Public URL**
+3. Tempel URL itu ke kolom `image`
+4. Save
+
+Foto lama di folder `images/` tetap bisa dipakai, tidak perlu dipindah.
 
 ---
 
-## 2. Mengubah produk lewat Pages CMS
+## 2. Melihat pesanan masuk
 
-1. Buka `app.pagescms.org`, masuk dengan GitHub.
-2. Pilih repo `nadilacake`.
-3. Buka menu **Produk & Harga**.
-4. Ubah harga/nama/kategori/foto, atau **Add item** untuk produk baru.
-5. Klik **Save**. Tunggu ± 1 menit, lalu muat ulang website.
+Buka **Table Editor → orders**, urutkan `created_at` terbaru.
 
-Aturan penting:
-
-- **Harga**: angka saja. `285000`, bukan `Rp 285.000`.
-- **ID**: biarkan kosong. Jangan ubah ID produk yang sudah pernah masuk keranjang.
-- **Kategori**: `Cokelat`, `Buah`, `Mini cake`. Kategori baru harus ditambahkan
-  dulu di `.pages.yml` (bagian `options.values`).
-- **Foto**: unggah ke folder `images/`. Lebar ± 1200 px, ukuran < 300 KB.
-
----
-
-## 3. Melihat pesanan masuk
-
-Buka **Supabase → Table Editor → orders**, urutkan `created_at` terbaru.
-
-Ubah kolom `status` mengikuti proses:
+Ubah kolom `status`:
 
 `baru` → `dikonfirmasi` → `dibayar` → `selesai`, atau `batal`.
 
-Pembeli **tidak bisa** membaca pesanan orang lain. Yang menyimpan hanya form
-publik; daftar pesanan hanya terlihat olehmu lewat dashboard.
-
-Supabase tidak mengirim notifikasi otomatis. Kalau ingin dapat email/WhatsApp
-saat ada pesanan, itu perlu ditambahkan terpisah.
+Pembeli tidak bisa membaca pesanan orang lain. Daftar pesanan hanya terlihat
+olehmu lewat dashboard. Supabase belum mengirim notifikasi otomatis.
 
 ---
 
-## 4. Menyetujui ulasan
+## 3. Menyetujui ulasan
 
-**Supabase → Table Editor → reviews** → ubah `approved` menjadi `true`.
+**Table Editor → reviews** → ubah `approved` menjadi `true`.
 Muat ulang website, ulasan langsung tampil.
 
-Ulasan yang belum disetujui tidak terlihat oleh pengunjung.
+---
+
+## 4. Kapan memakai Pages CMS
+
+Katalog utama sekarang dari Supabase. `products.json` hanya cadangan kalau
+database tidak bisa dihubungi. Pages CMS masih bisa dipakai untuk mengubah
+cadangan itu, tetapi perubahan di sana **tidak** mengubah website selama
+Supabase aktif.
 
 ---
 
 ## 5. Batas gratis (perkiraan)
 
 - GitHub Pages: gratis untuk repo publik, ukuran situs ± 1 GB.
-- Supabase Free: 500 MB database, 5 GB bandwidth/bulan. Proyek bisa
-  di-pause kalau lama tidak dipakai — buka dashboard untuk mengaktifkan lagi.
+- Supabase Free: 500 MB database, 1 GB Storage, 5 GB bandwidth/bulan.
+  Proyek bisa di-pause kalau lama tidak dipakai — buka dashboard untuk
+  mengaktifkan lagi.
 - Pages CMS: gratis untuk repo publik.
 
 ---
 
 ## 6. Yang belum aktif (jangan diklaim sudah jalan)
 
-- **QRIS belum terverifikasi otomatis.** Nominal memang terkunci di kode QR,
-  tetapi status pembayaran tidak dicek sistem. Verifikasi resmi butuh gateway
+- **QRIS belum terverifikasi otomatis.** Nominal terkunci di kode QR, tetapi
+  status pembayaran tidak dicek sistem. Verifikasi resmi butuh gateway
   (Midtrans/Xendit/Duitku) + webhook.
 - **Tidak ada notifikasi pesanan.** Kamu perlu membuka dashboard Supabase.
 - **Kontak belum resmi.** Nomor WhatsApp dan area layanan masih placeholder.
-- **Spam form mungkin.** Form publik bisa diisi robot. Kalau mulai terjadi,
-  tambahkan captcha (Cloudflare Turnstile) atau pindahkan ke Edge Function.
+- **Form publik bisa diisi robot.** Kalau mulai spam, tambahkan captcha
+  (Cloudflare Turnstile) atau pindahkan insert ke Edge Function.
 
 ---
 
