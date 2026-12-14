@@ -291,6 +291,10 @@ function renderProducts() {
 function renderCart() {
   const count = safeCount();
   $('#cart-count').textContent = count;
+  const badge = $('#cart-count');
+  badge.classList.remove('bump');
+  void badge.offsetWidth;
+  badge.classList.add('bump');
   $('#drawer-count').textContent = `(${count})`;
   $('#cart-subtotal').textContent = rupiah(total());
   $('#checkout-total').textContent = rupiah(total());
@@ -702,5 +706,37 @@ document.addEventListener('keydown', event => {
   }
 });
 
+/* ---------- sentuhan dinamis ---------- */
+function initMotion() {
+  const win = typeof window !== 'undefined' ? window : null;
+  if (!win) return;
+
+  const header = document.querySelector('.site-header');
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-stuck', win.scrollY > 8);
+    win.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  if (win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (typeof win.IntersectionObserver !== 'function') return;
+
+  const targets = document.querySelectorAll('.hero-copy, .hero-art, .section-heading, .filter-row, .story-photo, .story-copy, .review-heading, .review-panel, .review-form, .cta-band');
+  if (!targets.length) return;
+  const io = new win.IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  targets.forEach((el, index) => {
+    el.classList.add('reveal');
+    el.style.transitionDelay = `${Math.min(index % 3, 2) * 60}ms`;
+    io.observe(el);
+  });
+}
+
+initMotion();
 renderReviews();
 startCatalog();
