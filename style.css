@@ -42,8 +42,12 @@
 /* --- QRIS mode percobaan --- */
 .qris-box{display:flex;gap:16px;align-items:flex-start;margin:14px 0 4px;padding:14px;border:1px dashed #d8cbb8;background:#fffbf5;border-radius:4px}
 .qris-box[hidden]{display:none}
-.qris-box img{width:190px;height:190px;object-fit:contain;background:#fff;border:1px solid var(--line);padding:6px;flex:0 0 auto}
-.qris-box img[hidden]{display:none}
+.qris-code{position:relative;flex:0 0 auto;padding:8px;background:#fff;border:1px solid var(--line);border-radius:3px}
+.qris-sim{width:190px;height:190px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9a8b7b;text-align:center}
+.qris-sim svg{width:100%;height:100%;display:block}
+.qris-badge{position:absolute;left:8px;bottom:8px;background:#9a6a5f;color:#fff;font-size:8px;letter-spacing:.12em;padding:3px 7px;border-radius:2px}
+.qris-amount{font-size:13px!important;color:var(--ink)!important;margin-bottom:6px!important}
+.qris-amount b{font:600 18px var(--serif);color:var(--green)}
 .qris-box strong{display:block;font:600 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
 .qris-box p{margin:0;font-size:11px;line-height:1.55;color:#7c8179}
 .qris-merchant{margin-top:8px!important;font-size:10px!important;color:#8a8d83!important;letter-spacing:.02em}
@@ -51,6 +55,6 @@
 .qris-fallback{color:#9a6a5f!important;margin-top:6px!important}
 @media(max-width:650px){
   .qris-box{flex-direction:column;align-items:center;text-align:center}
-  .qris-box img{width:220px;height:220px}
+  .qris-sim{width:220px;height:220px}
   .qris-box p{font-size:11px}
 }

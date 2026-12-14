@@ -57,3 +57,16 @@ karena browser memblokir `fetch` untuk file lokal.
 Ikuti checklist di `PANDUAN-HOSTING.md`. Ringkasnya: harga final, foto milik
 sendiri, kontak & area layanan, hapus label "DEMO", dan jangan memasang QRIS
 palsu.
+
+## Status QRIS
+
+- QRIS yang terpasang sekarang **statis** (`images/qris.png`): nominal diketik
+  manual oleh pembeli, tidak ada verifikasi otomatis.
+- Di checkout sudah ada **contoh tampilan QRIS dinamis**: nominal terkunci
+  mengikuti total keranjang dan QR dibuat di browser. Kode itu **simulasi**
+  (`NADILA-SWEETCAKE|SIMULASI|TOTAL=...`) dan tidak bisa dipakai membayar.
+- Nominal yang benar-benar terkunci dan terverifikasi hanya bisa lewat
+  penyedia pembayaran (Midtrans, Xendit, Duitku, dsb.) yang membuat QR dinamis
+  di server dan mengirim webhook status pembayaran. Itu butuh backend.
+- Jangan mengubah payload QRIS statis secara manual untuk "menyisipkan"
+  nominal: melanggar aturan merchant/PJSP dan tetap tidak terverifikasi.

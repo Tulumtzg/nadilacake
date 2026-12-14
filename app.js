@@ -466,6 +466,31 @@ function syncPaymentHint() {
     : 'COD dipilih. Admin tetap perlu menghubungi pembeli untuk mengonfirmasi ketersediaan dan biaya antar.';
   const box = $('#qris-box');
   if (box) box.hidden = !isQris;
+  if (isQris) renderSimQris();
+}
+
+/* Contoh QRIS dinamis: nominal ikut total keranjang. Ini simulasi, bukan kode bayar. */
+function renderSimQris() {
+  const amount = total();
+  const totalEl = $('#qris-total');
+  if (totalEl) totalEl.textContent = rupiah(amount);
+  const mount = $('#qris-sim');
+  if (!mount) return;
+  const payload = `NADILA-SWEETCAKE|SIMULASI|TOTAL=${amount}`;
+  if (mount.dataset.payload === payload) return;
+  mount.dataset.payload = payload;
+  if (typeof qrcode !== 'function') {
+    mount.textContent = 'QR simulasi tidak dapat dimuat';
+    return;
+  }
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(payload);
+    qr.make();
+    mount.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  } catch {
+    mount.textContent = 'QR simulasi gagal dibuat';
+  }
 }
 
 /* ---------- pesanan demo ---------- */
@@ -609,18 +634,6 @@ $('#checkout-backdrop').addEventListener('click', event => { if (event.target.id
 $('#checkout-form').addEventListener('submit', submitOrder);
 $('#checkout-form [name="payment"]').addEventListener('change', syncPaymentHint);
 $('#review-form').addEventListener('submit', submitReview);
-const qrisImage = $('#qris-image');
-if (qrisImage) {
-  const qrisCandidates = ['images/qris.png', 'images/qris.jpg', 'images/qris.jpeg', 'images/qris.webp', 'images/qris.PNG', 'images/qris.JPG'];
-  let qrisTry = 0;
-  qrisImage.addEventListener('error', () => {
-    qrisTry += 1;
-    if (qrisTry < qrisCandidates.length) { qrisImage.src = qrisCandidates[qrisTry]; return; }
-    qrisImage.hidden = true;
-    const fallback = $('#qris-fallback');
-    if (fallback) fallback.hidden = false;
-  });
-}
 
 $('#browse-cakes').addEventListener('click', () => { closeCart(); $('#koleksi').scrollIntoView({ behavior: 'smooth' }); });
 $('#clear-cart').addEventListener('click', () => {
