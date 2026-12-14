@@ -62,11 +62,15 @@ palsu.
 
 - QRIS yang terpasang sekarang **statis** (`images/qris.png`): nominal diketik
   manual oleh pembeli, tidak ada verifikasi otomatis.
-- Di checkout sudah ada **contoh tampilan QRIS dinamis**: nominal terkunci
-  mengikuti total keranjang dan QR dibuat di browser. Kode itu **simulasi**
-  (`NADILA-SWEETCAKE|SIMULASI|TOTAL=...`) dan tidak bisa dipakai membayar.
-- Nominal yang benar-benar terkunci dan terverifikasi hanya bisa lewat
-  penyedia pembayaran (Midtrans, Xendit, Duitku, dsb.) yang membuat QR dinamis
-  di server dan mengirim webhook status pembayaran. Itu butuh backend.
-- Jangan mengubah payload QRIS statis secara manual untuk "menyisipkan"
-  nominal: melanggar aturan merchant/PJSP dan tetap tidak terverifikasi.
+- Di checkout ada **eksperimen QRIS dinamis**: nominal diambil dari total
+  keranjang, lalu payload QRIS statis merchant diubah menjadi dinamis
+  (tag `01` = `12`, tag `54` = nominal, CRC dihitung ulang) dan QR dibuat
+  di browser. Payload-nya lolos decode dan CRC-nya cocok; penerimaan di
+  aplikasi pembayar tetap perlu diuji.
+- Status pembayaran tetap **tidak terverifikasi otomatis**: tidak ada webhook.
+  Admin masih harus mencocokkan mutasi dan bukti transfer secara manual.
+- Pembuatan QR dinamis dari halaman statis bukan integrasi resmi PJSP.
+  Untuk produksi gunakan penyedia pembayaran (Midtrans, Xendit, Duitku, dsb.)
+  yang membuat QR dinamis di server dan mengirim webhook status pembayaran.
+- Jangan memakai QR ini untuk menerima pembayaran publik sebelum alur
+  konfirmasi dan rekonsiliasi siap.

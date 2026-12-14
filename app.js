@@ -6,6 +6,45 @@ const CART_KEY = 'nadila-sweetcake-demo-cart';
 const ORDER_KEY = 'nadila-sweetcake-demo-orders';
 const REVIEW_KEY = 'nadila-sweetcake-demo-reviews';
 const MAX_QTY = 99;
+/* QRIS statis merchant (hasil decode images/qris.png).
+   Dipakai untuk membuat contoh QRIS dinamis dengan nominal terkunci. */
+const QRIS_STATIC_PAYLOAD = '00020101021126570011ID.DANA.WWW011893600915300511372002090051137200303UMI51440014ID.CO.QRIS.WWW0215ID10264929951820303UMI5204654053033605802ID5910Tulum Cell6014Kab. Indramayu610545217630421FB';
+
+function crc16ccitt(text) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < text.length; i += 1) {
+    crc ^= text.charCodeAt(i) << 8;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+/* Ubah QRIS statis menjadi dinamis: tag 01 = 12, sisipkan tag 54 (nominal), hitung ulang CRC. */
+function buildDynamicQris(amount) {
+  const amountText = String(Math.round(Number(amount) || 0));
+  if (!(Number(amount) > 0)) return '';
+  const tags = [];
+  let i = 0;
+  while (i + 4 <= QRIS_STATIC_PAYLOAD.length) {
+    const id = QRIS_STATIC_PAYLOAD.slice(i, i + 2);
+    const length = Number(QRIS_STATIC_PAYLOAD.slice(i + 2, i + 4));
+    if (!Number.isInteger(length) || length < 0 || i + 4 + length > QRIS_STATIC_PAYLOAD.length) return '';
+    if (id === '63') break;
+    tags.push([id, QRIS_STATIC_PAYLOAD.slice(i + 4, i + 4 + length)]);
+    i += 4 + length;
+  }
+  const map = new Map(tags);
+  map.set('01', '12');
+  map.set('54', amountText);
+  const body = [...map.entries()]
+    .sort((a, b) => Number(a[0]) - Number(b[0]))
+    .map(([id, value]) => id + String(value.length).padStart(2, '0') + value)
+    .join('') + '6304';
+  return body + crc16ccitt(body);
+}
+
 
 const rupiah = value => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0);
 const $ = selector => document.querySelector(selector);
@@ -466,21 +505,25 @@ function syncPaymentHint() {
     : 'COD dipilih. Admin tetap perlu menghubungi pembeli untuk mengonfirmasi ketersediaan dan biaya antar.';
   const box = $('#qris-box');
   if (box) box.hidden = !isQris;
-  if (isQris) renderSimQris();
+  if (isQris) renderQris();
 }
 
-/* Contoh QRIS dinamis: nominal ikut total keranjang. Ini simulasi, bukan kode bayar. */
-function renderSimQris() {
+/* QRIS dinamis: nominal ikut total keranjang, tertanam di kode (eksperimen). */
+function renderQris() {
   const amount = total();
   const totalEl = $('#qris-total');
   if (totalEl) totalEl.textContent = rupiah(amount);
   const mount = $('#qris-sim');
   if (!mount) return;
-  const payload = `NADILA-SWEETCAKE|SIMULASI|TOTAL=${amount}`;
+  const payload = buildDynamicQris(amount);
+  if (!payload) {
+    mount.textContent = 'Nominal belum tersedia';
+    return;
+  }
   if (mount.dataset.payload === payload) return;
   mount.dataset.payload = payload;
   if (typeof qrcode !== 'function') {
-    mount.textContent = 'QR simulasi tidak dapat dimuat';
+    mount.textContent = 'QR tidak dapat dimuat';
     return;
   }
   try {
@@ -489,11 +532,10 @@ function renderSimQris() {
     qr.make();
     mount.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   } catch {
-    mount.textContent = 'QR simulasi gagal dibuat';
+    mount.textContent = 'QR gagal dibuat';
   }
 }
 
-/* ---------- pesanan demo ---------- */
 function makeOrderSummary(order) {
   const lines = order.items.map(item => `• ${item.name} × ${item.qty} — ${rupiah(item.price * item.qty)}`);
   return [

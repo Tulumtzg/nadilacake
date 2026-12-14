@@ -52,7 +52,6 @@
 .qris-box p{margin:0;font-size:11px;line-height:1.55;color:#7c8179}
 .qris-merchant{margin-top:8px!important;font-size:10px!important;color:#8a8d83!important;letter-spacing:.02em}
 .qris-merchant strong{color:#5c6157}
-.qris-fallback{color:#9a6a5f!important;margin-top:6px!important}
 @media(max-width:650px){
   .qris-box{flex-direction:column;align-items:center;text-align:center}
   .qris-sim{width:220px;height:220px}
